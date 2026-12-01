@@ -11,14 +11,24 @@ import sys
 
 MAX_CHARS = 140
 
+# Separator between the three beats of the pitch: a colon after the title,
+# an em dash before the cost. Kept in one place so the line's shape is
+# defined once, not buried inside a format string.
+TITLE_SEP = ": "
+COST_SEP = " \u2014 "
+
 
 def build_line():
     """Assemble the pitch from three beats, so the line is built, not
-    pasted as one raw literal."""
-    title = "Inkbound Ferry"
-    hook = "row the dead across a river that forgets them"
-    cost = "every soul you save costs one of your own memories"
-    return "{}: {} \u2014 {}".format(title, hook, cost)
+    pasted as one raw literal. The beats, in order: the game title that
+    names the hook, the action the player performs, and the cost that
+    makes the premise original (memories are the currency)."""
+    beats = [
+        "Inkbound Ferry",                                    # title: the game
+        "row the dead across a river that forgets them",     # hook: the job
+        "every soul you save costs one of your own memories",  # cost: the twist
+    ]
+    return beats[0] + TITLE_SEP + beats[1] + COST_SEP + beats[2]
 
 
 def validate(text):
@@ -34,6 +44,12 @@ def validate(text):
         )
     if "\n" in text or "\r" in text:
         raise ValueError("entry must be a single line")
+    if text != text.strip():
+        raise ValueError("entry has leading or trailing whitespace")
+    if "\t" in text or any(ord(ch) < 0x20 for ch in text):
+        raise ValueError("entry contains a control character")
+    if "  " in text:
+        raise ValueError("entry contains a double space")
     text.encode("utf-8")  # raises if not encodable
     return text
 
